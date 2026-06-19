@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบประเมินสุขภาพจิตนักศึกษา - มรภ.อุตรดิตถ์</title>
+    <!-- Tailwind CSS สำหรับตกแต่ง UI -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Sarabun', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+    <!-- Header ส่วนหัวเว็บไซต์ -->
+    <header class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white py-8 px-4 shadow-md text-center">
+        <h1 class="text-2xl md:text-3xl font-bold tracking-wide">การประเมินสุขภาพจิตนักศึกษาบริหารงานชั้นปีนักศึกษา</h1>
+        <p class="text-emerald-100 text-lg mt-2 font-light">คณะพยาบาลศาสตร์ มหาวิทยาลัยราชภัฏอุตรดิตถ์</p>
+    </header>
+
+    <main class="max-w-4xl mx-auto p-4 md:p-6 mt-6">
+        
+        <!-- แถบเมนูด้านบน (Navigation Tabs) -->
+        <div class="flex border-b border-gray-200 mb-6 bg-white rounded-t-lg shadow-sm">
+            <button onclick="switchTab('assessment-tab')" id="btn-assessment-tab" class="w-1/2 py-3 px-4 font-medium text-center border-b-2 border-emerald-600 text-emerald-600 focus:outline-none transition-colors cursor-pointer">
+                📝 ทำแบบประเมินใหม่ (สำหรับนักศึกษา)
+            </button>
+            <button onclick="switchTab('history-tab')" id="btn-history-tab" class="w-1/2 py-3 px-4 font-medium text-center border-b-2 border-transparent text-gray-500 hover:text-emerald-600 focus:outline-none transition-colors cursor-pointer">
+                🔒 ข้อมูลย้อนหลัง (สำหรับ Admin)
+            </button>
+        </div>
+
+        <!-- แท็บที่ 1: หน้าจอทำแบบประเมินสำหรับนักศึกษา (ข้อมูลแยกส่วนเป็นความลับ) -->
+        <div id="assessment-tab" class="tab-content block">
+            <form id="mentalHealthForm" onsubmit="processAssessment(event)" class="space-y-6">
+                
+                <!-- ส่วนล็อกอิน/กรอกข้อมูลทั่วไป (กรอกแค่ครั้งเดียว) -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h2 class="text-xl font-bold text-gray-700 mb-4 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-emerald-500 rounded-full"></span> ข้อมูลผู้รับการประเมิน
+                    </h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">ชื่อ - นามสกุล <span class="text-red-500">*</span></label>
+                            <input type="text" id="studentName" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-base disabled:bg-gray-100 disabled:text-gray-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">ชั้นปีนักศึกษา <span class="text-red-500">*</span></label>
+                            <select id="studentYear" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-base disabled:bg-gray-100 disabled:text-gray-500">
+                                <option value="">-- เลือกชั้นปี --</option>
+                                <option value="ชั้นปีที่ 1">ชั้นปีที่ 1</option>
+                                <option value="ชั้นปีที่ 2">ชั้นปีที่ 2</option>
+                                <option value="ชั้นปีที่ 3">ชั้นปีที่ 3</option>
+                                <option value="ชั้นปีที่ 4">ชั้นปีที่ 4</option>
+                            </select>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-3 font-light">💡 ข้อมูลอัตลักษณ์บุคคลนี้จะถูกนำไปผูกกับแบบประเมินทุกชุดโดยอัตโนมัติ ไม่ต้องกรอกซ้ำ</p>
+                </div>
+
+                <!-- แบบคัดกรอง 2Q -->
+                <div id="sec-2q" class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <div class="bg-emerald-50 border-l-4 border-emerald-500 p-3 mb-4 rounded-r-lg">
+                        <h3 class="font-bold text-emerald-800">ส่วนที่ 1: แบบคัดกรองโรคซึมเศร้า 2 คำถาม (2Q)</h3>
+                        <p class="text-sm text-emerald-700 mt-0.5">กรุณาตอบคำถามโดยอ้างอิงจากความรู้สึกในช่วง 2 สัปดาห์ที่ผ่านมารวมถึงวันนี้</p>
+                    </div>
+                    <div class="space-y-4 divide-y divide-gray-100">
+                        <div class="pt-2">
+                            <p class="font-medium text-gray-800 mb-3">1. ใน 2 สัปดาห์ที่ผ่านมา รวมวันนี้ ท่านรู้สึก หดหู่ เศร้า หรือท้อแท้สิ้นหวัง หรือไม่?</p>
+                            <div class="flex gap-6">
+                                <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="q2_1" value="1" required class="w-5 h-5 text-emerald-600 focus:ring-emerald-500"> มี</label>
+                                <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="q2_1" value="0" class="w-5 h-5 text-emerald-600 focus:ring-emerald-500"> ไม่มี</label>
+                            </div>
+                        </div>
+                        <div class="pt-4">
+                            <p class="font-medium text-gray-800 mb-3">2. ใน 2 สัปดาห์ที่ผ่านมา รวมวันนี้ท่านรู้สึก เบื่อ ทำอะไรก็ไม่เพลิดเพลิน หรือไม่?</p>
+                            <div class="flex gap-6">
+                                <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="q2_2" value="1" required class="w-5 h-5 text-emerald-600 focus:ring-emerald-500"> มี</label>
+                                <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="q2_2" value="0" class="w-5 h-5 text-emerald-600 focus:ring-emerald-500"> ไม่มี</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- แบบประเมิน 9Q (เปิดต่ออัตโนมัติเมื่อคัดกรอง 2Q แล้วพบความเสี่ยง) -->
+                <div id="sec-9q" class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hidden">
+                    <div class="bg-blue-50 border-l-4 border-blue-500 p-3 mb-4 rounded-r-lg">
+                        <h3 class="font-bold text-blue-800">ส่วนที่ 2: แบบประเมินโรคซึมเศร้า 9 คำถาม (9Q)</h3>
+                        <p class="text-sm text-blue-700 mt-0.5">ระบุระดับอาการของท่านในช่วง 2 สัปดาห์ที่ผ่านมารวมทั้งวันนี้</p>
+                    </div>
+                    <div class="space-y-5 divide-y divide-gray-100" id="questions-9q-box">
+                        <!-- คำถามถูกเรนเดอร์ผ่าน JS -->
+                    </div>
+                </div>
+
+                <!-- แบบประเมิน 8Q (เปิดต่ออัตโนมัติเมื่อคะแนนรวม 9Q >= 7) -->
+                <div id="sec-8q" class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hidden">
+                    <div class="bg-red-50 border-l-4 border-red-500 p-3 mb-4 rounded-r-lg">
+                        <h3 class="font-bold text-red-800">ส่วนที่ 3: แบบประเมินการฆ่าตัวตาย 8 คำถาม (8Q)</h3>
+                        <p class="text-sm text-red-700 mt-0.5">ระบุตามความเป็นจริงเพื่อคัดกรองระดับความปลอดภัยในปัจจุบัน</p>
+                    </div>
+                    <div class="space-y-5 divide-y divide-gray-100" id="questions-8q-box">
+                        <!-- คำถามถูกเรนเดอร์ผ่าน JS -->
+                    </div>
+                </div>
+
+                <!-- ปุ่มส่งฟอร์ม -->
+                <div class="pt-2">
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-6 rounded-xl shadow-md transition-colors cursor-pointer text-lg">
+                        💾 บันทึกและส่งผลการประเมิน
+                    </button>
+                </div>
+            </form>
+
+            <!-- ป๊อปอัปแจ้งผลการบันทึกสำเร็จ -->
+            <div id="resultModal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center p-4 z-50">
+                <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl relative overflow-hidden">
+                    <div id="modalHeaderColor" class="h-3 absolute top-0 left-0 right-0"></div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-2 mt-2">บันทึกข้อมูลสำเร็จ</h3>
+                    <p class="text-sm text-gray-500 mb-4 pb-2 border-b border-gray-100" id="modalStudentMeta"></p>
+                    <div class="space-y-4" id="modalResultContent"></div>
+                    <div class="mt-6 flex justify-end">
+                        <button onclick="closeModal()" class="bg-gray-800 text-white font-medium py-2 px-6 rounded-xl hover:bg-gray-700 transition-colors cursor-pointer">
+                            เสร็จสิ้น
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- แท็บที่ 2: หน้าประวัติย้อนหลัง (ล็อกรหัสผ่านสำหรับ Admin เท่านั้น) -->
+        <div id="history-tab" class="tab-content hidden">
+            
+            <!-- ล็อกอินของ Admin -->
+            <div id="admin-login-box" class="bg-white p-8 rounded-xl shadow-md border border-gray-100 text-center max-w-md mx-auto my-8">
+                <div class="w-16 h-16 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">🔒</div>
+                <h2 class="text-xl font-bold text-gray-800 mb-2">พื้นที่สำหรับผู้ดูแลระบบ (Admin)</h2>
+                <p class="text-sm text-gray-500 mb-6">กรุณากรอกรหัสผ่านเพื่อเข้าถึงฐานข้อมูลดิบของนักศึกษา</p>
+                <div class="space-y-4">
+                    <input type="password" id="adminPassword" placeholder="ระบุรหัสผ่านเข้าดูข้อมูล" class="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-center focus:ring-2 focus:ring-teal-600 focus:outline-none tracking-widest text-lg font-bold">
+                    <button onclick="checkAdminPassword()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-medium py-2.5 rounded-lg transition-colors cursor-pointer">
+                        🔓 เข้าสู่ระบบตรวจสอบข้อมูล
+                    </button>
+                </div>
+            </div>
+
+            <!-- ตารางสรุปผลข้อมูลรวม (แสดงเมื่อ Admin ถอดรหัสผ่านได้) -->
+            <div id="admin-data-box" class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hidden">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-700 flex items-center gap-2">
+                            <span class="w-2 h-6 bg-teal-500 rounded-full"></span> รายงานสุขภาพจิตนักศึกษาทั้งหมด
+                        </h2>
+                        <p class="text-xs text-gray-400 mt-1">เข้าสู่ระบบในสิทธิ์: ผู้ดูแลระบบสูงสุด (Admin)</p>
+                    </div>
+                    <div class="flex gap-2 w-full sm:w-auto">
+                        <button onclick="clearAllHistory()" class="text-sm text-red-600 hover:text-red-800 font-medium border border-red-200 hover:border-red-400 px-3 py-1.5 rounded-lg transition-colors cursor-pointer shrink-0">
+                            🗑️ ล้างฐานข้อมูล
+                        </button>
+                        <button onclick="logoutAdmin()" class="text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium px-3 py-1.5 rounded-lg transition-colors cursor-pointer shrink-0">
+                            🚪 ออกจากระบบ Admin
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 text-sm font-semibold uppercase">
+                                <th class="p-3 rounded-l-lg">วัน-เวลา</th>
+                                <th class="p-3">ชื่อ - สกุล</th>
+                                <th class="p-3">ชั้นปี</th>
+                                <th class="p-3 text-center">ผล 2Q</th>
+                                <th class="p-3 text-center">ผล 9Q</th>
+                                <th class="p-3 text-center">ผล 8Q</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody" class="text-sm divide-y divide-gray-100">
+                            <!-- ข้อมูลแบบประเมินจะโหลดแสดงที่นี่ -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="emptyHistoryMessage" class="text-center py-12 text-gray-400 hidden">
+                    ปัจจุบันยังไม่มีนักศึกษาคนใดส่งแบบคัดกรองเข้ามาในฐานข้อมูล
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="text-center text-xs text-gray-400 py-8 border-t border-gray-200 mt-12 bg-white">
+        © 2026 คณะพยาบาลศาสตร์ มหาวิทยาลัยราชภัฏอุตรดิตถ์ • ข้อมูลในระบบนี้ถือเป็นความลับทางวิชาชีพและเวชระเบียนวิทยาศาสตร์
+    </footer>
+
+    <script>
+        let isAdminAuthenticated = false;
+
+        const text9Q = [
+            "เบื่อ ไม่สนใจอยากทำอะไร",
+            "ไม่สบายใจ ซึมเศร้า ท้อแท้",
+            "หลับยากหรือหลับๆตื่นๆหรือหลับมากไป",
+            "เหนื่อยง่ายหรือไม่ค่อยมีแรง",
+            "เบื่ออาหารหรือกินมากเกินไป",
+            "รู้สึกไม่ดีกับตัวเอง คิดว่าตัวเองล้มเหลวหรือครอบครัวผิดหวัง",
+            "สมาธิไม่ดี เวลาทำอะไร เช่น ดูโทรทัศน์ ฟังวิทยุ หรือทำงานที่ต้องใช้ความตั้งใจ",
+            "พูดช้า ทำอะไรช้าลงจนคนอื่นสังเกตเห็นได้ หรือกระสับกระส่ายไม่สามารถอยู่นิ่งได้เหมือนที่เคยเป็น",
+            "คิดทำร้ายตนเอง หรือคิดว่าถ้าตายไปคงจะดี"
+        ];
+
+        const text8Q = [
+            { t: "คิดอยากตาย หรือ คิดว่าตายไปจะดีกว่า", timeframe: "ในช่วง 1 เดือนที่ผ่านมารวมวันนี้", v0: 0, v1: 1 },
+            { t: "อยากทำร้ายตัวเอง หรือ ทำให้ตัวเองบาดเจ็บ", timeframe: "ในช่วง 1 เดือนที่ผ่านมารวมวันนี้", v0: 0, v1: 2 },
+            { t: "คิดเกี่ยวกับการฆ่าตัวตาย", timeframe: "ในช่วง 1 เดือนที่ผ่านมารวมวันนี้", v0: 0, v1: 6 },
+            { t: "ท่านสามารถควบคุมความอยากฆ่าตัวตายที่ท่านคิดอยู่นั้นได้หรือไม่ หรือบอกได้ไหมว่าคงจะไม่ทำตามความคิดนั้นในขณะนี้", timeframe: "ในช่วง 1 เดือนที่ผ่านมารวมวันนี้", v0: 0, v1: 8, isInverted: true },
+            { t: "มีแผนการที่จะฆ่าตัวตาย ได้เตรียมการที่จะทำร้ายตนเองหรือเตรียมการจะฆ่าตัวตายโดยตั้งใจว่าจะให้ตายจริงๆ", timeframe: "ในช่วง 1 เดือนที่ผ่านมารวมวันนี้", v0: 0, v1: 9 },
+            { t: "ได้ทำให้ตนเองบาดเจ็บแต่ไม่ตั้งใจที่จะทำให้เสียชีวิต", timeframe: "ในช่วง 1 เดือนที่ผ่านมารวมวันนี้", v0: 0, v1: 4 },
+            { t: "ได้พยายามฆ่าตัวตายโดยคาดหวัง/ตั้งใจที่จะให้ตาย", timeframe: "ในช่วง 1 เดือนที่ผ่านมารวมวันนี้", v0: 0, v1: 10 },
+            { t: "ท่านเคยพยายามฆ่าตัวตาย", timeframe: "ตลอดชีวิตที่ผ่านมา", v0: 0, v1: 4 }
+        ];
+
+        window.onload = function() {
+            // สร้างคำถามชุด 9Q
+            const container9q = document.getElementById('questions-9q-box');
+            text9Q.forEach((text, index) => {
+                const qNum = index + 1;
+                container9q.innerHTML += `
+                    <div class="pt-4 first:pt-0">
+                        <p class="font-medium text-gray-800 mb-2">${qNum}. ${text}</p>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                            <label class="flex items-center gap-1.5 p-2 bg-slate-50 border border-gray-200 rounded-lg cursor-pointer text-sm hover:bg-slate-100"><input type="radio" name="q9_${qNum}" value="0" class="accent-blue-600"> ไม่มีเลย (0)</label>
+                            <label class="flex items-center gap-1.5 p-2 bg-slate-50 border border-gray-200 rounded-lg cursor-pointer text-sm hover:bg-slate-100"><input type="radio" name="q9_${qNum}" value="1" class="accent-blue-600"> เป็นบางวัน [1-7 วัน] (1)</label>
+                            <label class="flex items-center gap-1.5 p-2 bg-slate-50 border border-gray-200 rounded-lg cursor-pointer text-sm hover:bg-slate-100"><input type="radio" name="q9_${qNum}" value="2" class="accent-blue-600"> เป็นบ่อย [&gt; 7วัน] (2)</label>
+                            <label class="flex items-center gap-1.5 p-2 bg-slate-50 border border-gray-200 rounded-lg cursor-pointer text-sm hover:bg-slate-100"><input type="radio" name="q9_${qNum}" value="3" class="accent-blue-600"> เป็นทุกวัน (3)</label>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // สร้างคำถามชุด 8Q
+            const container8q = document.getElementById('questions-8q-box');
+            text8Q.forEach((item, index) => {
+                const qNum = index + 1;
+                const yesText = item.isInverted ? `ไม่ได้ (${item.v1} คะแนน)` : `มี (${item.v1} คะแนน)`;
+                const noText = item.isInverted ? `ได้ (${item.v0} คะแนน)` : `ไม่มี (${item.v0} คะแนน)`;
+                container8q.innerHTML += `
+                    <div class="pt-4 first:pt-0">
+                        <div class="flex justify-between items-start gap-2 mb-1.5">
+                            <p class="font-medium text-gray-800">${qNum}. ${item.t}</p>
+                            <span class="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded shrink-0">${item.timeframe}</span>
+                        </div>
+                        <div class="flex gap-4">
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer text-sm"><input type="radio" name="q8_${qNum}" value="${item.v1}" class="accent-red-600"> ${yesText}</label>
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer text-sm"><input type="radio" name="q8_${qNum}" value="${item.v0}" class="accent-red-600"> ${noText}</label>
+                        </div>
+                    </div>
+                `;
+            });
+
+            setupFormFlowTriggers();
+            setupDataLockingTriggers();
+        };
+
+        // ตรวจจับการเริ่มกรอกข้อมูล หากเริ่มทำข้อแรกจะทำการล็อกฟิลด์ชื่อ-ชั้นปี ไม่ให้ต้องพิมพ์ซ้ำ
+        function setupDataLockingTriggers() {
+            const inputs2Q = document.querySelectorAll('input[name="q2_1"], input[name="q2_2"]');
+            inputs2Q.forEach(input => {
+                input.addEventListener('change', () => {
+                    const name = document.getElementById('studentName').value.trim();
+                    const year = document.getElementById('studentYear').value;
+                    
+                    if(!name || !year) {
+                        alert("⚠️ กรุณากรอก 'ชื่อ-นามสกุล' และเลือก 'ชั้นปี' ที่ส่วนบนสุดก่อนเริ่มทำแบบสอบถามครับ");
+                        input.checked = false;
+                        return;
+                    }
+                    
+                    // ล็อกข้อมูลไม่ให้แก้ไขเพื่อผูกชื่อเข้ากับฟลอร์แบบสอบถามปัจจุบันยาวไปจนจบ
+                    document.getElementById('studentName').disabled = true;
+                    document.getElementById('studentYear').disabled = true;
+                });
+            });
+        }
+
+        // ระบบเชื่อมโยงแบบสอบถามอัตโนมัติ (Dynamic Multistep Survey Link)
+        function setupFormFlowTriggers() {
+            const inputs2Q = document.querySelectorAll('input[name="q2_1"], input[name="q2_2"]');
+            inputs2Q.forEach(input => {
+                input.addEventListener('change', () => {
+                    const q2_1 = document.querySelector('input[name="q2_1"]:checked')?.value;
+                    const q2_2 = document.querySelector('input[name="q2_2"]:checked')?.value;
+                    
+                    if (q2_1 === "1" || q2_2 === "1") {
+                        toggleSectionVisibility('sec-9q', true); // ลิงก์เข้าเงื่อนไขเปิดชุด 9Q
+                    } else if (q2_1 === "0" && q2_2 === "0") {
+                        toggleSectionVisibility('sec-9q', false);
+                        toggleSectionVisibility('sec-8q', false);
+                    }
+                });
+            });
+
+            setTimeout(() => {
+                const inputs9Q = document.querySelectorAll('[name^="q9_"]');
+                inputs9Q.forEach(input => {
+                    input.addEventListener('change', () => {
+                        let total9q = 0;
+                        let completedAll9Q = true;
+                        for(let i=1; i<=9; i++) {
+                            const val = document.querySelector(`input[name="q9_${i}"]:checked`)?.value;
+                            if (val) total9q += parseInt(val);
+                            else completedAll9Q = false;
+                        }
+                        
+                        if(total9q >= 7 && completedAll9Q) {
+                            toggleSectionVisibility('sec-8q', true); // ลิงก์เข้าเงื่อนไขเปิดชุด 8Q
+                        } else if (total9q < 7) {
+                            toggleSectionVisibility('sec-8q', false);
+                        }
+                    });
+                });
+            }, 500);
+        }
+
+        function toggleSectionVisibility(id, shouldShow) {
+            const section = document.getElementById(id);
+            if(shouldShow) {
+                section.classList.remove('hidden');
+                section.querySelectorAll('input').forEach(i => i.required = true);
+            } else {
+                section.classList.add('hidden');
+                section.querySelectorAll('input').forEach(i => {
+                    i.required = false;
+                    i.checked = false;
+                });
+            }
+        }
+
+        // --- ระบบล็อกอินรักษาความลับของ ADMIN (รหัสผ่าน 289q) ---
+        function checkAdminPassword() {
+            const passInput = document.getElementById('adminPassword').value;
+            if (passInput === "289q") {
+                isAdminAuthenticated = true;
+                document.getElementById('admin-login-box').classList.add('hidden');
+                document.getElementById('admin-data-box').classList.remove('hidden');
+                document.getElementById('adminPassword').value = '';
+                loadAllHistoryRecords();
+            } else {
+                alert('🚨 รหัสผ่านไม่ถูกต้อง! ไม่สามารถเข้าถึงข้อมูลลับของนักศึกษาได้');
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminAuthenticated = false;
+            document.getElementById('admin-data-box').classList.add('hidden');
+            document.getElementById('admin-login-box').classList.remove('hidden');
+        }
+
+        // --- ประมวลผลคะแนนของนักศึกษาเมื่อส่งฟอร์ม ---
+        function processAssessment(event) {
+            event.preventDefault();
+
+            // ดึงข้อมูลถึงแม้ฟิลด์จะโดนล็อกอยู่ (Disabled)
+            const name = document.getElementById('studentName').value;
+            const year = document.getElementById('studentYear').value;
+            
+            const q2_1 = parseInt(document.querySelector('input[name="q2_1"]:checked').value);
+            const q2_2 = parseInt(document.querySelector('input[name="q2_2"]:checked').value);
+            
+            let status2Q = (q2_1 === 1 || q2_2 === 1) ? "มีความเสี่ยงที่จะเป็นโรคซึมเศร้า" : "ปกติ ไม่เป็นโรคซึมเศร้า";
+            let score9Q = null, status9Q = "ไม่ได้ประเมิน";
+            let score8Q = null, status8Q = "ไม่ได้ประเมิน";
+
+            if (q2_1 === 1 || q2_2 === 1) {
+                score9Q = 0;
+                for(let i=1; i<=9; i++) {
+                    score9Q += parseInt(document.querySelector(`input[name="q9_${i}"]:checked`).value);
+                }
+                
+                if (score9Q < 7) status9Q = "ไม่มีอาการหรือมีอาการระดับน้อยมาก";
+                else if (score9Q <= 12) status9Q = "มีอาการระดับน้อย";
+                else if (score9Q <= 18) status9Q = "มีอาการระดับปานกลาง";
+                else status9Q = "มีอาการระดับรุนแรง";
+
+                if(score9Q >= 7) {
+                    score8Q = 0;
+                    for(let i=1; i<=8; i++) {
+                        score8Q += parseInt(document.querySelector(`input[name="q8_${i}"]:checked`).value);
+                    }
+                    
+                    if (score8Q === 0) status8Q = "ไม่มีแนวโน้มฆ่าตัวตายในปัจจุบัน";
+                    else if (score8Q <= 8) status8Q = "มีแนวโน้มระดับน้อย";
+                    else if (score8Q <= 16) status8Q = "มีแนวโน้มระดับปานกลาง";
+                    else status8Q = "มีแนวโน้มระดับรุนแรง (ส่งต่อจิตแพทย์ด่วน)";
+                }
+            }
+
+            const assessmentRecord = {
+                id: Date.now(),
+                timestamp: new Date().toLocaleString('th-TH'),
+                name: name,
+                year: year,
+                score2Q: `${q2_1+q2_2}/2`,
+                status2Q: status2Q,
+                score9Q: score9Q !== null ? score9Q : "-",
+                status9Q: status9Q,
+                score8Q: score8Q !== null ? score8Q : "-",
+                status8Q: status8Q
+            };
+
+            saveRecordToStorage(assessmentRecord);
+            displayStudentConfirmationModal(assessmentRecord);
+        }
+
+        function saveRecordToStorage(record) {
+            let history = JSON.parse(localStorage.getItem('mentalHealthHistory') || '[]');
+            history.unshift(record);
+            localStorage.setItem('mentalHealthHistory', JSON.stringify(history));
+        }
+
+        function loadAllHistoryRecords() {
+            if(!isAdminAuthenticated) return;
+
+            const history = JSON.parse(localStorage.getItem('mentalHealthHistory') || '[]');
+            const tableBody = document.getElementById('historyTableBody');
+            const emptyMsg = document.getElementById('emptyHistoryMessage');
+
+            tableBody.innerHTML = '';
+            if(history.length === 0) {
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+            emptyMsg.classList.add('hidden');
+
+            history.forEach(item => {
+                let badge8Q = "text-gray-400";
+                if(item.score8Q >= 17) badge8Q = "text-red-600 font-bold bg-red-50 px-2 py-1 rounded";
+                else if(item.score8Q > 0) badge8Q = "text-orange-600 font-medium";
+
+                tableBody.innerHTML += `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="p-3 text-gray-600">${item.timestamp}</td>
+                        <td class="p-3 font-medium text-gray-800">${item.name}</td>
+                        <td class="p-3 text-gray-600">${item.year}</td>
+                        <td class="p-3 text-center"><span class="px-2 py-1 text-xs rounded ${item.score2Q.startsWith('0')?'bg-emerald-50 text-emerald-700':'bg-amber-50 text-amber-700'}">${item.status2Q}</span></td>
+                        <td class="p-3 text-center font-medium">${item.score9Q} <span class="text-xs font-normal block text-gray-500">${item.status9Q}</span></td>
+                        <td class="p-3 text-center ${badge8Q}">${item.score8Q} <span class="text-xs font-normal block text-gray-500">${item.status8Q}</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function clearAllHistory() {
+            if(confirm('🚨 คุณแน่ใจหรือไม่ว่าต้องการลบข้อมูลทั้งหมดในระบบคลังเวชระเบียนนี้ ข้อมูลจะถูกลบถาวรทันที!')) {
+                localStorage.removeItem('mentalHealthHistory');
+                loadAllHistoryRecords();
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.replace('block', 'hidden'));
+            document.getElementById(tabId).classList.replace('hidden', 'block');
+            
+            if(tabId === 'assessment-tab') {
+                document.getElementById('btn-assessment-tab').className = "w-1/2 py-3 px-4 font-medium text-center border-b-2 border-emerald-600 text-emerald-600 focus:outline-none cursor-pointer";
+                document.getElementById('btn-history-tab').className = "w-1/2 py-3 px-4 font-medium text-center border-b-2 border-transparent text-gray-500 hover:text-emerald-600 focus:outline-none cursor-pointer";
+            } else {
+                document.getElementById('btn-history-tab').className = "w-1/2 py-3 px-4 font-medium text-center border-b-2 border-emerald-600 text-emerald-600 focus:outline-none cursor-pointer";
+                document.getElementById('btn-assessment-tab').className = "w-1/2 py-3 px-4 font-medium text-center border-b-2 border-transparent text-gray-500 hover:text-emerald-600 focus:outline-none cursor-pointer";
+                
+                if(isAdminAuthenticated) {
+                    document.getElementById('admin-login-box').className = "hidden";
+                    document.getElementById('admin-data-box').className = "bg-white p-6 rounded-xl shadow-sm border border-gray-100";
+                    loadAllHistoryRecords();
+                } else {
+                    document.getElementById('admin-data-box').className = "hidden";
+                    document.getElementById('admin-login-box').className = "bg-white p-8 rounded-xl shadow-md border border-gray-100 text-center max-w-md mx-auto my-8";
+                }
+            }
+        }
+
+        function displayStudentConfirmationModal(record) {
+            const modal = document.getElementById('resultModal');
+            const headerColor = document.getElementById('modalHeaderColor');
+            const studentMeta = document.getElementById('modalStudentMeta');
+            const content = document.getElementById('modalResultContent');
+
+            studentMeta.innerText = `คุณ ${record.name} (${record.year}) • ส่งเมื่อ: ${record.timestamp}`;
+            
+            let html = `
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+                    <p class="text-sm font-semibold text-emerald-800">✅ ระบบได้จัดเก็บข้อมูลของคุณไว้เป็นความลับเรียบร้อยแล้ว ข้อมูลนี้จะเข้าถึงได้เฉพาะอาจารย์ผู้ดูแลระบบส่วนกลางเท่านั้น</p>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="text-xs font-bold text-slate-400">ผลประเมินเบื้องต้นด่าน 2Q</span>
+                    <p class="text-base font-semibold text-slate-800 mt-0.5">${record.status2Q}</p>
+                </div>
+            `;
+
+            if(record.score9Q !== "-") {
+                html += `
+                    <div class="p-3 rounded-xl bg-blue-50/50 border border-blue-100">
+                        <span class="text-xs font-bold text-blue-400">สรุปคะแนนระดับซึมเศร้า 9Q</span>
+                        <p class="text-base font-bold text-blue-900 mt-0.5">${record.score9Q} คะแนน (${record.status9Q})</p>
+                    </div>
+                `;
+            }
+
+            if(record.score8Q !== "-") {
+                let urgentAlert = record.score8Q >= 17 ? 'bg-red-100 border-red-300' : 'bg-red-50/50 border-red-100';
+                html += `
+                    <div class="p-3 rounded-xl border ${urgentAlert}">
+                        <span class="text-xs font-bold text-red-400">ความเสี่ยงต่อการทำร้ายตนเอง 8Q</span>
+                        <p class="text-base font-bold text-red-900 mt-0.5">${record.score8Q} คะแนน (${record.status8Q})</p>
+                        ${record.score8Q >= 17 ? '<p class="text-xs text-red-600 font-bold mt-1">🚨 คำแนะนำวิชาชีพ: โปรดติดต่อห้องพยาบาลหรืออาจารย์ที่ปรึกษาเพื่อรับความช่วยเหลือเร่งด่วน</p>' : ''}
+                    </div>
+                `;
+                headerColor.className = "h-3 absolute top-0 left-0 right-0 bg-red-500";
+            } else {
+                headerColor.className = "h-3 absolute top-0 left-0 right-0 bg-emerald-500";
+            }
+
+            content.innerHTML = html;
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('resultModal').classList.add('hidden');
+            document.getElementById('mentalHealthForm').reset();
+            
+            // ปลดล็อกฟิลด์ชื่อและชั้นปีเพื่อให้ผู้ประเมินคนถัดไปใช้งานต่อได้
+            document.getElementById('studentName').disabled = false;
+            document.getElementById('studentYear').disabled = false;
+            
+            toggleSectionVisibility('sec-9q', false);
+            toggleSectionVisibility('sec-8q', false);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
